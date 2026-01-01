@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "es2016",
+    "module": "commonjs",             /* Crucial for ts-node */
+    "moduleResolution": "node",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,          /* Allows 'import express from express' */
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "verbatimModuleSyntax": false     /* Disable this strict rule causing your error */
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}

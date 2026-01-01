@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. USERS (Super Admins & Hotel Owners)
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  mobile    String
+  password  String
+  role      Role     @default(OWNER) // ADMIN or OWNER
+  status    Status   @default(PENDING) // PENDING, APPROVED, REJECTED
+  createdAt DateTime @default(now())
+
+  hotels       Hotel[]       @relation("PrimaryOwner") // Hotels they own directly
+  partnerships Partnership[] // Hotels they invested in
+}
+
+// 2. HOTELS (The License)
+model Hotel {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  managerName String? // Name of the main manager
+
+  // Credentials
+  licenseKey     String @unique // Generated ZEN-XXXX
+  masterPassword String
+  managerId      String
+  managerPin     String
+
+  // Data Relations
+  sales     SalesRecord[]
+  expenses  Expense[] // <--- NEW RELATION ADDED HERE
+  employees Employee[] // <--- NEW RELATION
+
+  // AMC & Trial Logic
+  amcStatus AMCStatus @default(TRIAL)
+  amcExpiry DateTime
+
+  // Relations
+  ownerId  Int
+  owner    User          @relation("PrimaryOwner", fields: [ownerId], references: [id])
+  partners Partnership[]
+
+  passwordRequests PasswordRequest[]
+
+  createdAt DateTime @default(now())
+}
+
+// 3. PARTNERSHIPS (Split Ownership)
+model Partnership {
+  id         Int   @id @default(autoincrement())
+  percentage Float // Investment % (e.g. 50.0)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+}
+
+// 4. SALES RECORDS (Synced from POS)
+model SalesRecord {
+  id      Int   @id @default(autoincrement())
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  total         Float
+  staffName     String
+  paymentMethod String
+  recordedAt    DateTime
+  syncedAt      DateTime @default(now())
+}
+
+// 5. EXPENSES (Synced from POS) - NEW TABLE
+model Expense {
+  id      Int   @id @default(autoincrement())
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  description String
+  amount      Float
+  category    String // e.g. Inventory, Maintenance, Salary
+  date        DateTime // When the expense actually happened in the store
+  addedBy     String // Name of the staff who added it
+
+  syncedAt DateTime @default(now()) // When it arrived on the Cloud
+}
+
+// --- NEW MODEL: EMPLOYEE ---
+model Employee {
+  id      Int   @id @default(autoincrement())
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  name     String
+  username String // e.g. WAITER-1
+  role     String // MANAGER, STAFF, WAITER
+
+  syncedAt DateTime @default(now())
+
+  @@unique([hotelId, username]) // Prevent duplicate staff per hotel
+}
+
+model PasswordRequest {
+  id      Int   @id @default(autoincrement())
+  hotelId Int
+  hotel   Hotel @relation(fields: [hotelId], references: [id])
+
+  username String // Who wants to change password
+  newPin   String // The requested new password
+  role     String // MANAGER or STAFF
+  status   String // PENDING, APPROVED, REJECTED
+
+  createdAt DateTime @default(now())
+}
+
+// --- ENUMS ---
+enum Role {
+  SUPER_ADMIN
+  OWNER
+}
+
+enum Status {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AMCStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+}

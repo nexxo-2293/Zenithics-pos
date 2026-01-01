@@ -1,0 +1,40 @@
+{
+  "name": "zenith-pos",
+  "version": "1.0.0",
+  "description": "Zenithics POS System",
+  "main": "main.js",
+  "scripts": {
+    "start": "concurrently \"npm run react-start\" \"wait-on http://localhost:5173 && npm run electron-start\"",
+    "react-start": "cd frontend && npm run dev",
+    "electron-start": "electron .",
+    "dist": "electron-builder",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Zenithics Private Limited",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "electron-is-dev": "^2.0.0",
+    "escpos": "^3.0.0-alpha.6",
+    "escpos-usb": "^3.0.0-alpha.4",
+    "express": "^4.22.1",
+    "firebase": "^12.7.0",
+    "ip": "^2.0.1",
+    "knex": "^3.1.0",
+    "qrcode": "^1.5.4",
+    "razorpay": "^2.9.2",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.2",
+    "concurrently": "^8.2.2",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "wait-on": "^7.2.0"
+  }
+}
